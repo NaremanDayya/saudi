@@ -25,4 +25,10 @@ class Task extends Model
             ->withPivot('selected_choice')
             ->withTimestamps();
     }
+
+    public function companies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class)
+            ->withTimestamps();
+    }
 }
