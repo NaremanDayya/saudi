@@ -1,0 +1,171 @@
+================================================================================
+  EMPLOYEE & TASK MANAGEMENT SYSTEM - INSTALLATION STEPS
+================================================================================
+
+STEP 1: UPDATE .ENV FILE
+-------------------------
+1. Open the .env file in the root directory
+2. Find the database section and update it to:
+
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=newalaa
+   DB_USERNAME=root
+   DB_PASSWORD=
+
+3. Save the file
+
+
+STEP 2: CREATE DATABASE
+------------------------
+Option A - Using Laragon HeidiSQL:
+  1. Open Laragon
+  2. Click the "Database" button
+  3. In HeidiSQL, right-click on the left panel
+  4. Select "Create new" → "Database"
+  5. Enter name: newalaa
+  6. Click OK
+
+Option B - Using MySQL Command Line:
+  1. Open terminal
+  2. Run: mysql -u root -p
+  3. Run: CREATE DATABASE newalaa;
+  4. Run: exit;
+
+
+STEP 3: RUN MIGRATIONS
+-----------------------
+Open terminal in the project directory (D:\laragon\www\newalaa) and run:
+
+  php artisan migrate
+
+This will create all necessary tables:
+  - companies
+  - employees
+  - tasks
+  - employee_task
+
+
+STEP 4: (OPTIONAL) ADD DEMO DATA
+---------------------------------
+To add sample data for testing:
+
+  php artisan db:seed --class=DemoDataSeeder
+
+This adds:
+  - 3 Companies
+  - 3 Employees
+  - 4 Tasks
+  - Sample task assignments
+
+
+STEP 5: START THE SERVER
+-------------------------
+Run:
+
+  php artisan serve
+
+The application will be available at: http://localhost:8000
+
+
+STEP 6: ACCESS THE APPLICATION
+-------------------------------
+Open your browser and visit:
+
+  http://localhost:8000
+
+You should see the dashboard with:
+  - Sidebar navigation
+  - Statistics cards
+  - Recent employees table
+
+
+================================================================================
+  NEXT STEPS
+================================================================================
+
+1. Add Companies:
+   - Click "Companies" in sidebar
+   - Click "Add Company" button
+   - Fill in company name and upload logo
+   - Click "Save Company"
+
+2. Add Employees:
+   - Click "Employees" in sidebar
+   - Click "Add Employee" button
+   - Fill in: Name, Employee ID, Phone, select Company
+   - Click "Save Employee"
+
+3. Create Tasks:
+   - Click "Tasks" in sidebar
+   - Click "Add Task" button
+   - Enter task name (e.g., "Shelf Cleanliness")
+   - Add choices (e.g., "Good", "Bad", "Excellent")
+   - Click "Save Task"
+
+4. Assign Tasks to Employees:
+   - Go to "Employees"
+   - Click "Tasks" button on any employee
+   - Check tasks to assign
+   - Select choice for each task
+   - Click "Save Task Assignments"
+
+
+================================================================================
+  BACKGROUND JOB (OPTIONAL)
+================================================================================
+
+To automatically assign work times to employees:
+
+Manual Run:
+  php artisan employees:assign-work-times
+
+Automatic Daily Run:
+  php artisan schedule:work
+
+This will assign random work times between 08:00 AM and 04:00 PM to employees
+who don't have work times set.
+
+
+================================================================================
+  TROUBLESHOOTING
+================================================================================
+
+Problem: Database connection error
+Solution:
+  - Check .env file settings
+  - Ensure MySQL is running in Laragon
+  - Verify database "newalaa" exists
+
+Problem: File upload not working
+Solution:
+  - Run: php artisan storage:link
+  - Check storage/app/public folder permissions
+
+Problem: DataTables not loading
+Solution:
+  - Clear browser cache
+  - Check browser console for JavaScript errors
+  - Ensure internet connection (for CDN resources)
+
+
+================================================================================
+  FEATURES TO EXPLORE
+================================================================================
+
+✓ Search & Filter in tables
+✓ Export to Excel, PDF, Print
+✓ Upload company logos
+✓ Assign multiple tasks to employees
+✓ Select choices for each task
+✓ Responsive design (try on mobile)
+✓ Modern sidebar navigation
+
+
+================================================================================
+For detailed documentation, see:
+  - README_SETUP.md
+  - QUICKSTART.md
+  - FEATURES.md
+================================================================================
