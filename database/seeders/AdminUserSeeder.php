@@ -11,9 +11,15 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         User::create([
-            'name' => 'المدير',
-            'email' => 'admin@admin.com',
-            'password' => Hash::make('password'),
+            'name' => 'علاء طويش',
+            'email' => 'alaa-aldeein@hotmail.com',
+            'password' => Hash::make('Alaa@1985'),
+        ]);
+
+        User::create([
+            'name' => 'manager test',
+            'email' => 'manager@hr.com',
+            'password' => Hash::make('Password'),
         ]);
     }
 }
