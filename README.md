@@ -1,403 +1,58 @@
-# Employee & Task Management System
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-> A modern, responsive web application for managing employees, companies, and task tracking with automated work time generation.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-[![Laravel](https://img.shields.io/badge/Laravel-10-red.svg)](https://laravel.com)
-[![Blade](https://img.shields.io/badge/Blade-Templates-orange.svg)](https://laravel.com/docs/blade)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3-38B2AC.svg)](https://tailwindcss.com)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+## About Laravel
 
----
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-## 📋 Table of Contents
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-- [Features](#-features)
-- [Screenshots](#-screenshots)
-- [Quick Start](#-quick-start)
-- [Tech Stack](#-tech-stack)
-- [Installation](#-installation)
-- [Documentation](#-documentation)
-- [Project Structure](#-project-structure)
-- [API Endpoints](#-api-endpoints)
-- [Contributing](#-contributing)
-- [License](#-license)
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
----
+## Learning Laravel
 
-## ✨ Features
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-### Core Modules
-- 📊 **Dashboard** - Real-time statistics and recent employee overview
-- 👥 **Employee Management** - Complete CRUD with company assignments
-- 🏢 **Company Management** - Company profiles with logo uploads
-- ✅ **Task Management** - Customizable tasks with multiple choice options
-- 🔗 **Task Assignment** - Assign tasks to employees with choice selection
+In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-### Data Management
-- 🔍 **Advanced Search** - Real-time search across all modules
-- 🎯 **Smart Filtering** - Filter employees by company
-- ↕️ **Column Sorting** - Sort any column ascending/descending
-- 📥 **Excel Export** - Export to .xlsx with formatting
-- 📄 **PDF Export** - Professional PDF reports with branding
+You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
 
-### Automation
-- ⏱️ **Auto Work Times** - Daily generation of random work schedules (8 AM - 4 PM)
-- 🔄 **Queue System** - Background job processing
-- 📅 **Task Scheduler** - Automated daily tasks
+## Agentic Development
 
-### UI/UX
-- 📱 **Fully Responsive** - Desktop, tablet, and mobile optimized
-- 🎨 **Modern Design** - Clean, professional interface
-- 🧭 **Sidebar Navigation** - Easy access to all modules
-- ⚡ **Fast & Smooth** - Optimized performance with Vite
-- 🌙 **Professional Theme** - Consistent color scheme and typography
-
----
-
-## 🖼️ Screenshots
-
-### Dashboard
-Modern overview with statistics and recent employees
-
-### Employee Management
-Complete employee records with task assignments
-
-### Company Management
-Company profiles with logo upload capability
-
-### Task Management
-Create tasks with customizable choice options
-
----
-
-## 🚀 Quick Start
-
-### Automated Setup (Recommended)
+Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
 
 ```bash
-# 1. Run setup script
-setup.bat
+composer require laravel/boost --dev
 
-# 2. Create database in HeidiSQL
-# Database name: saudi_employee_management
-
-# 3. Run migrations
-php artisan migrate
-
-# 4. Start server
-php artisan serve
-
-# 5. Open browser
-http://localhost:8000
+php artisan boost:install
 ```
 
-### Manual Setup
+Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
-```bash
-# Install dependencies
-composer install
-npm install
+## Contributing
 
-# Setup environment
-copy .env.example .env
-php artisan key:generate
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-# Configure database in .env
-# DB_DATABASE=saudi_employee_management
+## Code of Conduct
 
-# Run migrations
-php artisan migrate
-php artisan storage:link
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-# Start servers (2 terminals)
-php artisan serve          # Terminal 1
-php artisan queue:work     # Terminal 2
-```
+## Security Vulnerabilities
 
-**📖 For detailed instructions, see [QUICK_START.md](QUICK_START.md)**
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
----
+## License
 
-## 🛠️ Tech Stack
-
-### Backend
-- **Framework:** Laravel 10
-- **Language:** PHP 8.1+
-- **Database:** MySQL
-- **Queue:** Database driver
-- **Export:** Maatwebsite/Excel, DomPDF
-
-### Frontend
-- **Template Engine:** Blade
-- **Styling:** TailwindCSS 3
-- **Icons:** Lucide
-- **Forms:** Traditional HTML Forms
-
-### DevOps
-- **Server:** Laragon (Development)
-- **Package Manager:** Composer, NPM
-- **Version Control:** Git
-
----
-
-## 📦 Installation
-
-### Prerequisites
-- PHP 8.1 or higher
-- Composer
-- MySQL 5.7+
-- Laragon (or any web server)
-
-### Step-by-Step Guide
-
-**1. Install Dependencies**
-```bash
-composer install
-```
-
-**2. Environment Configuration**
-```bash
-copy .env.example .env
-php artisan key:generate
-```
-
-**3. Database Setup**
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=saudi_employee_management
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-**4. Run Migrations**
-```bash
-php artisan migrate
-```
-
-**5. Create Storage Link**
-```bash
-php artisan storage:link
-```
-
-**6. Start Development Servers**
-```bash
-# Terminal 1 - Laravel Server
-php artisan serve
-
-# Terminal 2 - Queue Worker
-php artisan queue:work
-```
-
-**7. Access Application**
-```
-http://localhost:8000
-```
-
-**📖 For troubleshooting, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)**
-
----
-
-## 📚 Documentation
-
-| Document | Description |
-|----------|-------------|
-| [INSTALLATION.md](INSTALLATION.md) | Detailed installation guide with troubleshooting |
-| [QUICK_START.md](QUICK_START.md) | Get started in 5 minutes |
-| [FEATURES.md](FEATURES.md) | Complete feature documentation |
-| [PROJECT_SUMMARY.md](PROJECT_SUMMARY.md) | Project overview and architecture |
-| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Common issues and solutions |
-
----
-
-## 📁 Project Structure
-
-```
-saudi/
-├── app/
-│   ├── Http/Controllers/     # Web Controllers
-│   ├── Models/               # Eloquent Models
-│   ├── Jobs/                 # Queue Jobs
-│   └── Exports/              # Export Classes
-├── database/
-│   └── migrations/           # Database Migrations
-├── resources/
-│   ├── css/                  # Styles
-│   └── views/                # Blade Templates
-│       ├── layouts/          # Layout Templates
-│       ├── companies/        # Company Views
-│       ├── employees/        # Employee Views
-│       └── tasks/            # Task Views
-├── routes/
-│   ├── api.php               # API Routes
-│   └── web.php               # Web Routes
-├── public/                   # Public Assets
-├── storage/                  # File Storage
-├── setup.bat                 # Automated Setup
-└── Documentation Files
-```
-
----
-
-## 🔌 API Endpoints
-
-### Companies
-```
-GET    /api/companies              List all companies
-POST   /api/companies              Create company
-PUT    /api/companies/{id}         Update company
-DELETE /api/companies/{id}         Delete company
-```
-
-### Employees
-```
-GET    /api/employees              List all employees
-POST   /api/employees              Create employee
-PUT    /api/employees/{id}         Update employee
-DELETE /api/employees/{id}         Delete employee
-POST   /api/employees/{id}/assign-tasks  Assign tasks
-```
-
-### Tasks
-```
-GET    /api/tasks                  List all tasks
-POST   /api/tasks                  Create task
-PUT    /api/tasks/{id}             Update task
-DELETE /api/tasks/{id}             Delete task
-```
-
-### Export
-```
-GET    /api/export/{type}/{format} Export data (excel/pdf)
-```
-
-### Stats
-```
-GET    /api/stats                  Dashboard statistics
-```
-
-**📖 For complete API documentation, see [PROJECT_SUMMARY.md](PROJECT_SUMMARY.md)**
-
----
-
-## 🗄️ Database Schema
-
-### Tables
-- **companies** - Company information and logos
-- **employees** - Employee records with company relations
-- **tasks** - Task definitions with JSON choices
-- **employee_tasks** - Pivot table for task assignments
-- **work_times** - Automated work time records
-- **jobs** - Queue job processing
-
-### Relationships
-```
-Company (1) ──→ (N) Employee
-Employee (N) ←→ (N) Task (via employee_tasks)
-Employee (1) ──→ (N) WorkTime
-```
-
----
-
-## 🎯 Usage Examples
-
-### Add a Company
-1. Navigate to **Companies**
-2. Click **Add Company**
-3. Enter name and upload logo
-4. Click **Create**
-
-### Assign Tasks to Employee
-1. Go to **Employees**
-2. Click clipboard icon on employee
-3. Select tasks and choices
-4. Click **Assign Tasks**
-
-### Export Data
-1. Use search/filter to refine data
-2. Click **Excel** or **PDF** button
-3. File downloads automatically
-
-**📖 For detailed usage, see [FEATURES.md](FEATURES.md)**
-
----
-
-## 🔐 Security
-
-- ✅ CSRF Protection
-- ✅ SQL Injection Prevention (Eloquent ORM)
-- ✅ XSS Prevention (React escaping)
-- ✅ File Upload Validation
-- ✅ Mass Assignment Protection
-- ✅ Foreign Key Constraints
-
----
-
-## 🚀 Deployment
-
-### Production Optimization
-```bash
-composer install --optimize-autoloader --no-dev
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-```
-
-### Environment
-```env
-APP_ENV=production
-APP_DEBUG=false
-```
-
-**📖 For deployment guide, see [INSTALLATION.md](INSTALLATION.md)**
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add AmazingFeature'`)
-4. Push to branch (`git push origin feature/AmazingFeature`)
-5. Open Pull Request
-
----
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 👨‍💻 Author
-
-**Employee & Task Management System**  
-Version 1.0.0  
-Created: May 2, 2026
-
----
-
-## 🙏 Acknowledgments
-
-- Laravel Framework
-- Blade Template Engine
-- TailwindCSS
-- Lucide Icons
-- Maatwebsite Excel
-- DomPDF
-
----
-
-## 📞 Support
-
-For issues and questions:
-- Check [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
-- Review [Documentation](#-documentation)
-- Check Laravel/React documentation
-
----
-
-**⭐ If you find this project useful, please consider giving it a star!**
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

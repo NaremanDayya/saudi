@@ -1,636 +1,476 @@
-# Troubleshooting Guide
+# 🔧 Troubleshooting Guide
 
-## 🔧 Common Issues & Solutions
-
-### Installation Issues
-
-#### Issue: "composer: command not found"
-**Cause:** Composer not installed or not in PATH
-
-**Solution:**
-1. Download Composer from https://getcomposer.org
-2. Install globally
-3. Restart terminal
-4. Verify: `composer --version`
+## Common Issues and Solutions
 
 ---
 
-#### Issue: "npm: command not found"
-**Cause:** Node.js not installed
+## 🗄️ Database Issues
 
-**Solution:**
-1. Download Node.js from https://nodejs.org
-2. Install LTS version
-3. Restart terminal
-4. Verify: `npm --version`
+### Issue: "could not find driver" Error
 
----
-
-#### Issue: "Class 'PDO' not found"
-**Cause:** PHP PDO extension not enabled
-
-**Solution:**
-1. Open `php.ini` (in Laragon: Menu → PHP → php.ini)
-2. Find line: `;extension=pdo_mysql`
-3. Remove semicolon: `extension=pdo_mysql`
-4. Restart Laragon
-5. Verify: `php -m | findstr pdo`
-
----
-
-### Database Issues
-
-#### Issue: "SQLSTATE[HY000] [1045] Access denied"
-**Cause:** Wrong database credentials
-
-**Solution:**
-1. Open `.env` file
-2. Verify credentials:
-   ```env
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=saudi_employee_management
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
-3. Test MySQL connection in HeidiSQL
-4. Clear config cache: `php artisan config:clear`
-
----
-
-#### Issue: "SQLSTATE[HY000] [1049] Unknown database"
-**Cause:** Database doesn't exist
-
-**Solution:**
-1. Open HeidiSQL (in Laragon)
-2. Right-click → Create new → Database
-3. Name: `saudi_employee_management`
-4. Charset: `utf8mb4_unicode_ci`
-5. Click OK
-6. Run: `php artisan migrate`
-
----
-
-#### Issue: "Migration table not found"
-**Cause:** Migrations not run
-
-**Solution:**
-```bash
-php artisan migrate
+**Symptoms:**
+```
+PDOException: could not find driver
 ```
 
-If error persists:
-```bash
-php artisan migrate:fresh
-```
-**Warning:** This will delete all data!
+**Solutions:**
+
+1. **Enable MySQL Extension in PHP**
+   - Open `php.ini` file
+   - Find line: `;extension=pdo_mysql`
+   - Remove the semicolon: `extension=pdo_mysql`
+   - Restart Apache/Laragon
+
+2. **Use MySQL Instead of SQLite**
+   - Open `.env` file
+   - Change:
+     ```env
+     DB_CONNECTION=mysql
+     DB_HOST=127.0.0.1
+     DB_PORT=3306
+     DB_DATABASE=newalaa
+     DB_USERNAME=root
+     DB_PASSWORD=
+     ```
+
+3. **Verify MySQL is Running**
+   - In Laragon, check if MySQL is started
+   - Click "Start All" if needed
 
 ---
 
-### Frontend Issues
+### Issue: Database Connection Refused
 
-#### Issue: "Vite manifest not found"
-**Cause:** Vite dev server not running
-
-**Solution:**
-```bash
-npm run dev
+**Symptoms:**
 ```
-
-Keep this terminal open while developing.
-
----
-
-#### Issue: "Module not found" errors
-**Cause:** Dependencies not installed
-
-**Solution:**
-```bash
-# Delete node_modules
-rmdir /s /q node_modules
-
-# Delete package-lock.json
-del package-lock.json
-
-# Reinstall
-npm install
-
-# Start dev server
-npm run dev
+SQLSTATE[HY000] [2002] Connection refused
 ```
 
----
+**Solutions:**
 
-#### Issue: "React is not defined"
-**Cause:** Missing React import
+1. **Check MySQL Service**
+   - Ensure MySQL is running in Laragon
+   - Click "Start All" button
 
-**Solution:**
-Add to top of component file:
-```javascript
-import React from 'react';
-```
-
----
-
-#### Issue: Blank white screen
-**Cause:** JavaScript error
-
-**Solution:**
-1. Open browser console (F12)
-2. Check for errors
-3. Common fixes:
-   - Clear browser cache (Ctrl+Shift+Delete)
-   - Hard reload (Ctrl+F5)
-   - Check `npm run dev` is running
-   - Verify API is running: http://localhost:8000/api/stats
-
----
-
-### Backend Issues
-
-#### Issue: "Class not found"
-**Cause:** Autoload not updated
-
-**Solution:**
-```bash
-composer dump-autoload
-```
-
----
-
-#### Issue: "Route not found"
-**Cause:** Route cache outdated
-
-**Solution:**
-```bash
-php artisan route:clear
-php artisan route:cache
-```
-
-Or during development:
-```bash
-php artisan route:clear
-```
-(Don't cache routes in development)
-
----
-
-#### Issue: "Storage link missing"
-**Cause:** Symbolic link not created
-
-**Solution:**
-```bash
-php artisan storage:link
-```
-
-Verify: Check if `public/storage` exists
-
----
-
-#### Issue: "Permission denied" on storage
-**Cause:** Incorrect folder permissions
-
-**Solution (Windows):**
-```bash
-# Run as Administrator
-icacls storage /grant Users:F /T
-icacls bootstrap\cache /grant Users:F /T
-```
-
-**Solution (Linux/Mac):**
-```bash
-chmod -R 775 storage
-chmod -R 775 bootstrap/cache
-```
-
----
-
-### File Upload Issues
-
-#### Issue: "The logo must be an image"
-**Cause:** Invalid file type
-
-**Solution:**
-- Only upload: JPG, PNG, GIF, SVG
-- Check file extension
-- Verify file is not corrupted
-
----
-
-#### Issue: "The logo may not be greater than 2048 kilobytes"
-**Cause:** File too large
-
-**Solution:**
-1. Resize image before upload
-2. Use image compression tool
-3. Or increase limit in `CompanyController.php`:
-   ```php
-   'logo' => 'nullable|image|max:5120', // 5MB
-   ```
-
----
-
-#### Issue: Uploaded logo not displaying
-**Cause:** Storage link missing or wrong path
-
-**Solution:**
-1. Run: `php artisan storage:link`
-2. Verify path in code: `/storage/logos/filename.jpg`
-3. Check file exists in: `storage/app/public/logos/`
-4. Clear browser cache
-
----
-
-### Queue Issues
-
-#### Issue: Work times not generating
-**Cause:** Queue worker not running
-
-**Solution:**
-```bash
-# Start queue worker
-php artisan queue:work
-
-# Keep this terminal open
-```
-
-For production, use Supervisor (see INSTALLATION.md)
-
----
-
-#### Issue: "Queue connection not found"
-**Cause:** Queue config missing
-
-**Solution:**
-1. Check `.env`:
-   ```env
-   QUEUE_CONNECTION=database
-   ```
-2. Clear config:
+2. **Verify Database Exists**
    ```bash
-   php artisan config:clear
+   mysql -u root -p
+   SHOW DATABASES;
    ```
-3. Verify jobs table exists:
+   - If `newalaa` is not listed, create it:
+     ```sql
+     CREATE DATABASE newalaa;
+     ```
+
+3. **Check .env Credentials**
+   - Verify DB_USERNAME and DB_PASSWORD
+   - Default Laragon: username=`root`, password=empty
+
+---
+
+### Issue: Migration Failed
+
+**Symptoms:**
+```
+SQLSTATE[42S01]: Base table or view already exists
+```
+
+**Solutions:**
+
+1. **Fresh Migration**
    ```bash
+   php artisan migrate:fresh
+   ```
+   ⚠️ Warning: This drops all tables
+
+2. **Rollback and Migrate**
+   ```bash
+   php artisan migrate:rollback
    php artisan migrate
    ```
 
 ---
 
-#### Issue: Jobs stuck in queue
-**Cause:** Failed jobs or worker stopped
+## 📁 File Upload Issues
 
-**Solution:**
-```bash
-# Check failed jobs
-php artisan queue:failed
+### Issue: Logo Upload Not Working
 
-# Retry failed jobs
-php artisan queue:retry all
+**Symptoms:**
+- Files not saving
+- Broken image links
 
-# Restart worker
-php artisan queue:restart
-php artisan queue:work
-```
+**Solutions:**
 
----
-
-### Export Issues
-
-#### Issue: "Class 'Maatwebsite\Excel\Excel' not found"
-**Cause:** Package not installed
-
-**Solution:**
-```bash
-composer require maatwebsite/excel
-```
-
----
-
-#### Issue: "Class 'Barryvdh\DomPDF\PDF' not found"
-**Cause:** Package not installed
-
-**Solution:**
-```bash
-composer require barryvdh/laravel-dompdf
-```
-
----
-
-#### Issue: Excel export downloads empty file
-**Cause:** No data or query error
-
-**Solution:**
-1. Check if data exists in database
-2. Check browser console for errors
-3. Check Laravel logs: `storage/logs/laravel.log`
-4. Test API endpoint directly: `/api/export/employees/excel`
-
----
-
-#### Issue: PDF export shows errors
-**Cause:** DomPDF rendering issue
-
-**Solution:**
-1. Check blade template syntax
-2. Simplify HTML (remove complex CSS)
-3. Check logs: `storage/logs/laravel.log`
-4. Increase memory limit in `php.ini`:
-   ```ini
-   memory_limit = 256M
+1. **Create Storage Link**
+   ```bash
+   php artisan storage:link
    ```
 
+2. **Check Permissions**
+   - Ensure `storage/app/public` is writable
+   - On Windows, right-click folder → Properties → Security
+
+3. **Verify Upload Directory**
+   - Check `storage/app/public/logos` exists
+   - Create manually if needed
+
+4. **Check File Size Limit**
+   - Edit `php.ini`:
+     ```ini
+     upload_max_filesize = 10M
+     post_max_size = 10M
+     ```
+   - Restart Apache
+
 ---
 
-### API Issues
+## 🎨 Frontend Issues
 
-#### Issue: "CORS policy" error
-**Cause:** CORS not configured
+### Issue: DataTables Not Loading
 
-**Solution:**
-Already configured in `config/cors.php`, but if issues persist:
-1. Clear config cache:
+**Symptoms:**
+- Tables show raw data
+- No search/filter functionality
+
+**Solutions:**
+
+1. **Check Internet Connection**
+   - DataTables loads from CDN
+   - Ensure internet access
+
+2. **Check Browser Console**
+   - Press F12 → Console tab
+   - Look for JavaScript errors
+
+3. **Clear Browser Cache**
+   - Press Ctrl + Shift + Delete
+   - Clear cached images and files
+
+4. **Verify jQuery Loads First**
+   - Check `layouts/app.blade.php`
+   - jQuery must load before DataTables
+
+---
+
+### Issue: Styles Not Applying
+
+**Symptoms:**
+- Page looks unstyled
+- No colors or layout
+
+**Solutions:**
+
+1. **Check TailwindCSS CDN**
+   - Verify internet connection
+   - Check `layouts/app.blade.php` has:
+     ```html
+     <script src="https://cdn.tailwindcss.com"></script>
+     ```
+
+2. **Clear Browser Cache**
+   - Hard refresh: Ctrl + F5
+
+---
+
+## 🔐 Permission Issues
+
+### Issue: 500 Internal Server Error
+
+**Symptoms:**
+- White screen
+- "Whoops, something went wrong"
+
+**Solutions:**
+
+1. **Check Storage Permissions**
+   ```bash
+   # On Linux/Mac
+   chmod -R 775 storage
+   chmod -R 775 bootstrap/cache
+   ```
+
+2. **Check Error Logs**
+   - Look in `storage/logs/laravel.log`
+   - Shows detailed error information
+
+3. **Enable Debug Mode**
+   - In `.env`:
+     ```env
+     APP_DEBUG=true
+     ```
+   - ⚠️ Disable in production!
+
+---
+
+## 📦 Package Issues
+
+### Issue: Class Not Found
+
+**Symptoms:**
+```
+Class 'Yajra\DataTables\Facades\DataTables' not found
+```
+
+**Solutions:**
+
+1. **Install Dependencies**
+   ```bash
+   composer install
+   ```
+
+2. **Update Composer**
+   ```bash
+   composer update
+   ```
+
+3. **Clear Cache**
    ```bash
    php artisan config:clear
+   php artisan cache:clear
+   php artisan route:clear
    ```
-2. Restart Laravel server
-3. Hard refresh browser (Ctrl+F5)
 
 ---
 
-#### Issue: "419 Page Expired"
-**Cause:** CSRF token mismatch
+### Issue: Excel Export Not Working
 
-**Solution:**
-For API routes (already configured):
-- API routes in `routes/api.php` are CSRF-exempt
-- If using web routes, add CSRF token
+**Symptoms:**
+- Export button does nothing
+- Download fails
+
+**Solutions:**
+
+1. **Verify Package Installation**
+   ```bash
+   composer require maatwebsite/excel
+   ```
+
+2. **Publish Config**
+   ```bash
+   php artisan vendor:publish --provider="Maatwebsite\Excel\ExcelServiceProvider"
+   ```
+
+3. **Check Export Class**
+   - Verify `app/Exports/CompaniesExport.php` exists
 
 ---
 
-#### Issue: "500 Internal Server Error"
-**Cause:** Various backend errors
+## 🎯 Route Issues
 
-**Solution:**
-1. Enable debug mode in `.env`:
+### Issue: 404 Not Found
+
+**Symptoms:**
+- Page not found error
+- Routes don't work
+
+**Solutions:**
+
+1. **Clear Route Cache**
+   ```bash
+   php artisan route:clear
+   php artisan route:cache
+   ```
+
+2. **Check Route List**
+   ```bash
+   php artisan route:list
+   ```
+
+3. **Verify .htaccess**
+   - Ensure `public/.htaccess` exists
+   - Check mod_rewrite is enabled
+
+---
+
+## 🔄 Background Job Issues
+
+### Issue: Work Times Not Assigned
+
+**Symptoms:**
+- Employees have no start/end times
+- Job doesn't run
+
+**Solutions:**
+
+1. **Run Job Manually**
+   ```bash
+   php artisan employees:assign-work-times
+   ```
+
+2. **Check Job Queue**
+   ```bash
+   php artisan queue:work
+   ```
+
+3. **Verify Command Exists**
+   ```bash
+   php artisan list
+   ```
+   - Should show `employees:assign-work-times`
+
+---
+
+## 🌐 Server Issues
+
+### Issue: Server Won't Start
+
+**Symptoms:**
+```
+Address already in use
+```
+
+**Solutions:**
+
+1. **Use Different Port**
+   ```bash
+   php artisan serve --port=8001
+   ```
+
+2. **Kill Existing Process**
+   - On Windows:
+     ```bash
+     netstat -ano | findstr :8000
+     taskkill /PID [PID_NUMBER] /F
+     ```
+
+3. **Use Laragon's Apache**
+   - Access via: `http://newalaa.test`
+
+---
+
+## 📊 Data Issues
+
+### Issue: No Data Showing
+
+**Symptoms:**
+- Empty tables
+- No records
+
+**Solutions:**
+
+1. **Add Demo Data**
+   ```bash
+   php artisan db:seed --class=DemoDataSeeder
+   ```
+
+2. **Check Database Connection**
+   - Verify `.env` settings
+   - Test with: `php artisan tinker`
+     ```php
+     DB::connection()->getPdo();
+     ```
+
+3. **Manually Add Data**
+   - Use the "Add" buttons in the UI
+
+---
+
+## 🔍 Debugging Tips
+
+### Enable Detailed Errors
+
+1. **Update .env**
    ```env
    APP_DEBUG=true
+   APP_ENV=local
+   LOG_LEVEL=debug
    ```
-2. Check error details in response
-3. Check logs: `storage/logs/laravel.log`
-4. Common causes:
-   - Missing database connection
-   - Syntax error in code
-   - Missing dependencies
+
+2. **Check Logs**
+   - Location: `storage/logs/laravel.log`
+   - Shows detailed error traces
+
+### Browser Developer Tools
+
+1. **Open Console** (F12)
+   - Check for JavaScript errors
+   - View network requests
+
+2. **Network Tab**
+   - See AJAX requests
+   - Check response data
+
+### Database Queries
+
+1. **Enable Query Log**
+   ```php
+   DB::enableQueryLog();
+   // Your code
+   dd(DB::getQueryLog());
+   ```
 
 ---
 
-### Performance Issues
+## 🆘 Still Having Issues?
 
-#### Issue: Slow page loads
-**Cause:** Not optimized for production
+### Checklist
 
-**Solution:**
+- [ ] PHP version 8.1 or higher?
+- [ ] Composer installed?
+- [ ] MySQL running?
+- [ ] Database created?
+- [ ] .env file configured?
+- [ ] Migrations run?
+- [ ] Storage link created?
+- [ ] Internet connection active?
+- [ ] Browser cache cleared?
+
+### Get Help
+
+1. **Check Laravel Logs**
+   - `storage/logs/laravel.log`
+
+2. **Verify Installation**
+   ```bash
+   php artisan about
+   ```
+
+3. **Test Database**
+   ```bash
+   php artisan tinker
+   >>> App\Models\Company::count()
+   ```
+
+4. **Review Documentation**
+   - README_SETUP.md
+   - QUICKSTART.md
+   - Laravel Docs: https://laravel.com/docs
+
+---
+
+## 🔄 Fresh Start
+
+If all else fails, start fresh:
+
 ```bash
-# Production optimization
-composer install --optimize-autoloader --no-dev
-npm run build
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-```
+# 1. Drop database
+mysql -u root -p
+DROP DATABASE newalaa;
+CREATE DATABASE newalaa;
+exit;
 
----
-
-#### Issue: Slow database queries
-**Cause:** N+1 query problem
-
-**Solution:**
-Already handled with eager loading, but verify:
-```php
-// In controllers, use:
-Employee::with('company', 'tasks')->get();
-```
-
----
-
-#### Issue: Large export files slow
-**Cause:** Too much data
-
-**Solution:**
-1. Use pagination for large datasets
-2. Add date range filters
-3. Limit export to current view/filter
-4. Use queue for large exports (future enhancement)
-
----
-
-### Development Issues
-
-#### Issue: Changes not reflecting
-**Cause:** Cache not cleared
-
-**Solution:**
-```bash
-# Clear all caches
-php artisan cache:clear
+# 2. Clear all caches
 php artisan config:clear
+php artisan cache:clear
 php artisan route:clear
 php artisan view:clear
 
-# Frontend
-npm run dev
-# Hard refresh browser (Ctrl+F5)
+# 3. Reinstall dependencies
+composer install
+
+# 4. Run migrations
+php artisan migrate
+
+# 5. Add demo data
+php artisan db:seed --class=DemoDataSeeder
+
+# 6. Create storage link
+php artisan storage:link
+
+# 7. Start server
+php artisan serve
 ```
 
 ---
 
-#### Issue: Hot reload not working
-**Cause:** Vite HMR issue
-
-**Solution:**
-1. Stop `npm run dev`
-2. Delete `node_modules/.vite`
-3. Restart: `npm run dev`
-4. If persists, full page refresh
-
----
-
-### Browser Issues
-
-#### Issue: Styles not loading
-**Cause:** TailwindCSS not compiled
-
-**Solution:**
-1. Ensure `npm run dev` is running
-2. Check `tailwind.config.js` content paths
-3. Verify `@tailwind` directives in `app.css`
-4. Clear browser cache
-
----
-
-#### Issue: Icons not showing
-**Cause:** Lucide React not imported
-
-**Solution:**
-```javascript
-import { IconName } from 'lucide-react';
-```
-
-Verify package installed:
-```bash
-npm install lucide-react
-```
-
----
-
-## 🔍 Debugging Tools
-
-### Laravel Debugging
-
-**Enable Debug Mode:**
-```env
-APP_DEBUG=true
-```
-
-**Check Logs:**
-```bash
-# View latest logs
-Get-Content storage\logs\laravel.log -Tail 50
-
-# Monitor logs in real-time
-Get-Content storage\logs\laravel.log -Wait
-```
-
-**Tinker (Laravel REPL):**
-```bash
-php artisan tinker
-
-# Test queries
->>> App\Models\Employee::count()
->>> App\Models\Company::with('employees')->first()
-```
-
----
-
-### Frontend Debugging
-
-**Browser Console:**
-- Press F12
-- Check Console tab for errors
-- Check Network tab for API calls
-
-**React DevTools:**
-1. Install React DevTools extension
-2. Inspect component tree
-3. Check props and state
-
----
-
-### Database Debugging
-
-**Check Connection:**
-```bash
-php artisan tinker
->>> DB::connection()->getPdo()
-```
-
-**Run Raw Query:**
-```bash
-php artisan tinker
->>> DB::select('SELECT * FROM employees LIMIT 5')
-```
-
-**Check Migrations:**
-```bash
-php artisan migrate:status
-```
-
----
-
-## 📞 Getting Help
-
-### Before Asking for Help
-
-1. **Check error message carefully**
-2. **Search error in documentation**
-3. **Check logs:** `storage/logs/laravel.log`
-4. **Try clearing caches**
-5. **Verify all services running**
-
-### Information to Provide
-
-When reporting issues, include:
-- Error message (full text)
-- Steps to reproduce
-- Browser/PHP version
-- Relevant log entries
-- What you've already tried
-
-### Useful Commands for Diagnostics
-
-```bash
-# System info
-php -v
-composer --version
-npm --version
-
-# Laravel info
-php artisan --version
-php artisan route:list
-php artisan config:show database
-
-# Check environment
-php artisan env
-php artisan about
-```
-
----
-
-## 🛡️ Prevention Tips
-
-### Best Practices
-
-1. **Always backup before major changes**
-2. **Test in development first**
-3. **Keep dependencies updated**
-4. **Monitor logs regularly**
-5. **Use version control (Git)**
-
-### Regular Maintenance
-
-```bash
-# Weekly
-composer update
-npm update
-
-# Clear old logs
-del storage\logs\laravel-*.log
-
-# Optimize database
-php artisan optimize
-```
-
----
-
-## ✅ Health Check Checklist
-
-Run this checklist if experiencing issues:
-
-- [ ] Laragon is running
-- [ ] MySQL service is running
-- [ ] `php artisan serve` is running
-- [ ] `npm run dev` is running
-- [ ] `php artisan queue:work` is running
-- [ ] Database exists and is accessible
-- [ ] `.env` file exists and is configured
-- [ ] `storage` folder has write permissions
-- [ ] `vendor` folder exists (run `composer install`)
-- [ ] `node_modules` folder exists (run `npm install`)
-- [ ] Can access http://localhost:8000
-- [ ] Can access http://localhost:8000/api/stats
-- [ ] Browser console shows no errors
-
----
-
-**Still having issues?** Check the documentation files or review the code comments for additional guidance.
+**Remember:** Most issues are related to database configuration or missing dependencies. Always check `.env` file first!

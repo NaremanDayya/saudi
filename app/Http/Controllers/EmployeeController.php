@@ -2,54 +2,53 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Company;
 use App\Models\Employee;
+use App\Models\Company;
 use App\Models\Task;
 use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
 
 class EmployeeController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Employee::query()->with(['company', 'tasks']);
-
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('phone_number', 'like', "%{$search}%")
-                  ->orWhere('employee_id', 'like', "%{$search}%");
-            });
+        if ($request->ajax()) {
+            $employees = Employee::with('company')->get();
+            
+            return DataTables::of($employees)
+                ->addColumn('company_name', function ($employee) {
+                    return $employee->company->name ?? 'N/A';
+                })
+                ->addColumn('work_hours', function ($employee) {
+                    if ($employee->start_time && $employee->end_time) {
+                        return $employee->start_time . ' - ' . $employee->end_time;
+                    }
+                    return 'Not Set';
+                })
+                ->addColumn('action', function ($employee) {
+                    return '
+                        <div class="flex space-x-2">
+                            <a href="' . route('employees.edit', $employee->id) . '" class="text-blue-600 hover:text-blue-900">Edit</a>
+                            <a href="' . route('employees.tasks', $employee->id) . '" class="text-green-600 hover:text-green-900">Tasks</a>
+                            <form action="' . route('employees.destroy', $employee->id) . '" method="POST" class="inline" onsubmit="return confirm(\'Are you sure?\')">
+                                ' . csrf_field() . '
+                                ' . method_field('DELETE') . '
+                                <button type="submit" class="text-red-600 hover:text-red-900">Delete</button>
+                            </form>
+                        </div>
+                    ';
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         }
 
-        if ($request->has('company_id')) {
-            $query->where('company_id', $request->company_id);
-        }
-
-        if ($request->has('sort_by')) {
-            $sortBy = $request->sort_by;
-            $sortOrder = $request->get('sort_order', 'asc');
-            $query->orderBy($sortBy, $sortOrder);
-        } else {
-            $query->latest();
-        }
-
-        $employees = $query->paginate(15);
-        $companies = Company::all();
-
-        return view('employees.index', compact('employees', 'companies'));
+        return view('employees.index');
     }
 
     public function create()
     {
         $companies = Company::all();
         return view('employees.create', compact('companies'));
-    }
-
-    public function edit(Employee $employee)
-    {
-        $companies = Company::all();
-        return view('employees.edit', compact('employee', 'companies'));
     }
 
     public function store(Request $request)
@@ -59,17 +58,31 @@ class EmployeeController extends Controller
             'phone_number' => 'required|string|max:20',
             'employee_id' => 'required|string|unique:employees,employee_id',
             'company_id' => 'required|exists:companies,id',
+            'date_of_birth' => 'required|date',
+            'contract_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'national_id' => 'required|string|max:50',
+            'phone' => 'required|string|max:20',
+            'iban' => 'required|string|max:50',
+            'gender' => 'required|in:male,female',
+            'education_level' => 'required|in:high_school,university',
+            'start_date' => 'required|date',
+            'salary' => 'required|numeric|min:0',
         ]);
 
-        $employee = Employee::create($validated);
+        if ($request->hasFile('contract_image')) {
+            $path = $request->file('contract_image')->store('contracts', 'public');
+            $validated['contract_image'] = $path;
+        }
 
-        return redirect()->route('employees.index')
-            ->with('success', 'Employee created successfully!');
+        Employee::create($validated);
+
+        return redirect()->route('employees.index')->with('success', 'Employee created successfully.');
     }
 
-    public function show(Employee $employee)
+    public function edit(Employee $employee)
     {
-        return response()->json($employee->load(['company', 'tasks', 'workTimes']));
+        $companies = Company::all();
+        return view('employees.edit', compact('employee', 'companies'));
     }
 
     public function update(Request $request, Employee $employee)
@@ -79,41 +92,60 @@ class EmployeeController extends Controller
             'phone_number' => 'required|string|max:20',
             'employee_id' => 'required|string|unique:employees,employee_id,' . $employee->id,
             'company_id' => 'required|exists:companies,id',
+            'date_of_birth' => 'required|date',
+            'contract_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'national_id' => 'required|string|max:50',
+            'phone' => 'required|string|max:20',
+            'iban' => 'required|string|max:50',
+            'gender' => 'required|in:male,female',
+            'education_level' => 'required|in:high_school,university',
+            'start_date' => 'required|date',
+            'salary' => 'required|numeric|min:0',
         ]);
+
+        if ($request->hasFile('contract_image')) {
+            if ($employee->contract_image) {
+                \Storage::disk('public')->delete($employee->contract_image);
+            }
+            $path = $request->file('contract_image')->store('contracts', 'public');
+            $validated['contract_image'] = $path;
+        }
 
         $employee->update($validated);
 
-        return redirect()->route('employees.index')
-            ->with('success', 'Employee updated successfully!');
+        return redirect()->route('employees.index')->with('success', 'Employee updated successfully.');
     }
 
     public function destroy(Employee $employee)
     {
         $employee->delete();
-
-        return redirect()->route('employees.index')
-            ->with('success', 'Employee deleted successfully!');
+        return redirect()->route('employees.index')->with('success', 'Employee deleted successfully.');
     }
 
-    public function showAssignTasks(Employee $employee)
+    public function tasks(Employee $employee)
     {
-        $tasks = Task::all();
-        return view('employees.assign-tasks', compact('employee', 'tasks'));
+        $allTasks = Task::all();
+        $assignedTasks = $employee->tasks;
+        
+        return view('employees.tasks', compact('employee', 'allTasks', 'assignedTasks'));
     }
 
     public function assignTasks(Request $request, Employee $employee)
     {
+        $validated = $request->validate([
+            'tasks' => 'required|array',
+            'tasks.*.task_id' => 'required|exists:tasks,id',
+            'tasks.*.selected_choice' => 'nullable|string',
+        ]);
+
         $employee->tasks()->detach();
 
-        foreach ($request->input('tasks', []) as $taskId => $taskData) {
-            if (isset($taskData['enabled'])) {
-                $employee->tasks()->attach($taskId, [
-                    'selected_choice' => $taskData['choice'] ?? null,
-                ]);
-            }
+        foreach ($validated['tasks'] as $taskData) {
+            $employee->tasks()->attach($taskData['task_id'], [
+                'selected_choice' => $taskData['selected_choice'] ?? null,
+            ]);
         }
 
-        return redirect()->route('employees.index')
-            ->with('success', 'Tasks assigned successfully!');
+        return redirect()->route('employees.index')->with('success', 'Tasks assigned successfully.');
     }
 }

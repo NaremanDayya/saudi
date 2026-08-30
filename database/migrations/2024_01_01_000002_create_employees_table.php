@@ -14,6 +14,8 @@ return new class extends Migration
             $table->string('phone_number');
             $table->string('employee_id')->unique();
             $table->foreignId('company_id')->constrained()->onDelete('cascade');
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
             $table->timestamps();
         });
     }

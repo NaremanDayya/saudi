@@ -4,13 +4,16 @@ namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
-use App\Jobs\GenerateWorkTimes;
 
 class Kernel extends ConsoleKernel
 {
+    protected $commands = [
+        Commands\AssignEmployeeWorkTimes::class,
+    ];
+
     protected function schedule(Schedule $schedule): void
     {
-        $schedule->job(new GenerateWorkTimes())->dailyAt('08:00');
+        $schedule->command('employees:assign-work-times')->daily();
     }
 
     protected function commands(): void

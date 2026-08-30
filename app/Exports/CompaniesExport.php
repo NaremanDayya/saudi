@@ -2,29 +2,23 @@
 
 namespace App\Exports;
 
+use App\Models\Company;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
 class CompaniesExport implements FromCollection, WithHeadings, WithMapping
 {
-    protected $companies;
-
-    public function __construct($companies)
-    {
-        $this->companies = $companies;
-    }
-
     public function collection()
     {
-        return $this->companies;
+        return Company::withCount('employees')->get();
     }
 
     public function headings(): array
     {
         return [
             'ID',
-            'Name',
+            'Company Name',
             'Employees Count',
             'Created At',
         ];
@@ -35,7 +29,7 @@ class CompaniesExport implements FromCollection, WithHeadings, WithMapping
         return [
             $company->id,
             $company->name,
-            $company->employees_count ?? 0,
+            $company->employees_count,
             $company->created_at->format('Y-m-d H:i:s'),
         ];
     }

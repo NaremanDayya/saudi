@@ -4,64 +4,31 @@ echo Employee & Task Management System Setup
 echo ========================================
 echo.
 
-echo [1/7] Installing Composer dependencies...
+echo Step 1: Installing Composer Dependencies...
 call composer install
-if %errorlevel% neq 0 (
-    echo ERROR: Composer install failed!
-    pause
-    exit /b 1
-)
 echo.
 
-echo [2/7] Installing NPM dependencies...
-call npm install
-if %errorlevel% neq 0 (
-    echo ERROR: NPM install failed!
-    pause
-    exit /b 1
-)
-echo.
-
-echo [3/7] Copying environment file...
-if not exist .env (
-    copy .env.example .env
-    echo .env file created
-) else (
-    echo .env file already exists
-)
-echo.
-
-echo [4/7] Generating application key...
-call php artisan key:generate
-echo.
-
-echo [5/7] Creating storage directories...
-if not exist "storage\app\public\logos" mkdir storage\app\public\logos
-if not exist "storage\framework\cache" mkdir storage\framework\cache
-if not exist "storage\framework\sessions" mkdir storage\framework\sessions
-if not exist "storage\framework\views" mkdir storage\framework\views
-if not exist "storage\logs" mkdir storage\logs
-echo Storage directories created
-echo.
-
-echo [6/7] Creating storage link...
+echo Step 2: Creating Storage Link...
 call php artisan storage:link
+echo.
+
+echo Step 3: Publishing Vendor Assets...
+call php artisan vendor:publish --provider="Yajra\DataTables\DataTablesServiceProvider" --force
+call php artisan vendor:publish --provider="Maatwebsite\Excel\ExcelServiceProvider" --tag=config --force
+call php artisan vendor:publish --provider="Barryvdh\DomPDF\ServiceProvider" --force
 echo.
 
 echo ========================================
 echo Setup Complete!
 echo ========================================
 echo.
-echo NEXT STEPS:
+echo IMPORTANT: Before running migrations:
+echo 1. Update your .env file with database credentials
+echo 2. Create the 'newalaa' database in MySQL
+echo 3. Run: php artisan migrate
+echo 4. (Optional) Run: php artisan db:seed --class=DemoDataSeeder
+echo 5. Start server: php artisan serve
 echo.
-echo 1. Update .env file with your database credentials
-echo 2. Create database: saudi_employee_management
-echo 3. Run migrations: php artisan migrate
-echo 4. Start servers:
-echo    - Terminal 1: php artisan serve
-echo    - Terminal 2: npm run dev
-echo    - Terminal 3: php artisan queue:work
-echo.
-echo Then open: http://localhost:8000
-echo.
+echo See QUICKSTART.md for detailed instructions
+echo ========================================
 pause

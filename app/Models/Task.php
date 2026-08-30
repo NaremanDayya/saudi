@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Task extends Model
 {
@@ -18,10 +19,16 @@ class Task extends Model
         'choices' => 'array',
     ];
 
-    public function employees()
+    public function employees(): BelongsToMany
     {
-        return $this->belongsToMany(Employee::class, 'employee_tasks')
+        return $this->belongsToMany(Employee::class)
             ->withPivot('selected_choice')
+            ->withTimestamps();
+    }
+
+    public function companies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class)
             ->withTimestamps();
     }
 }
